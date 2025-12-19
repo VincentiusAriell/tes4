@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Users - E-Learning{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Manage Users</h1>
+
+<div class="card">
+  <div class="card-body">
+    {% if users %}
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Major</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td>{{ u.id }}</td>
+            <td>{{ u.name or '-' }}</td>
+            <td>{{ u.email }}</td>
+            <td>
+              <span class="badge bg-{{ 'primary' if u.role == 'admin' else 'success' if u.role == 'dosen' else 'info' }}">
+                {{ u.role }}
+              </span>
+            </td>
+            <td>{{ u.major or '-' }}</td>
+            <td>
+              <div class="btn-group btn-group-sm">
+                <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
+                  Change Role
+                </button>
+                <ul class="dropdown-menu">
+                  <li>
+                    <form method="POST" action="/set_role/{{ u.id }}/student" style="display:inline;">
+                      <button type="submit" class="dropdown-item {% if u.role == 'student' %}active{% endif %}">
+                        Student
+                      </button>
+                    </form>
+                  </li>
+                  <li>
+                    <form method="POST" action="/set_role/{{ u.id }}/dosen" style="display:inline;">
+                      <button type="submit" class="dropdown-item {% if u.role == 'dosen' %}active{% endif %}">
+                        Dosen
+                      </button>
+                    </form>
+                  </li>
+                  <li>
+                    <form method="POST" action="/set_role/{{ u.id }}/admin" style="display:inline;">
+                      <button type="submit" class="dropdown-item {% if u.role == 'admin' %}active{% endif %}">
+                        Admin
+                      </button>
+                    </form>
+                  </li>
+                </ul>
+              </div>
+              <form method="POST" action="/delete_user/{{ u.id }}" style="display:inline;" onsubmit="return confirm('Yakin ingin menghapus user {{ u.email }}?');">
+                <button type="submit" class="btn btn-sm btn-outline-danger">
+                  <i class="bi bi-trash"></i> Delete
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted text-center py-4">Tidak ada pengguna.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

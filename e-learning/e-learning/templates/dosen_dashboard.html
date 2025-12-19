@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}Dosen Dashboard - E-Learning{% endblock %}
+
+{% block content %}
+<h1 class="page-title">My Courses</h1>
+
+<div class="mb-4">
+  <a href="/create_course" class="btn btn-primary">
+    <i class="bi bi-plus-circle"></i> Create New Course
+  </a>
+</div>
+
+<div class="row mb-4" id="courses">
+  {% if courses %}
+    {% for course in courses %}
+    <div class="col-md-6 col-lg-4 mb-4">
+      <div class="course-card" onclick="window.location.href='/course/{{ course.id }}'">
+        <div class="course-header"></div>
+        <div class="course-body">
+          <div class="course-title">{{ course.name }}</div>
+          <div class="course-info">{{ course.code }}</div>
+          <div class="course-info">
+            <i class="bi bi-calendar"></i> {{ course.schedule_day or 'TBA' }}
+          </div>
+          <div class="course-info">
+            <i class="bi bi-clock"></i> {{ course.schedule_time or 'TBA' }}
+          </div>
+          <div class="course-info">
+            <i class="bi bi-people"></i> {{ course.student_count or 0 }} students
+          </div>
+          <div class="d-flex gap-2 mt-3">
+            <a href="/course/{{ course.id }}" class="btn btn-primary btn-sm flex-grow-1">View Course</a>
+            <a href="/edit_course/{{ course.id }}" class="btn btn-outline-secondary btn-sm">
+              <i class="bi bi-pencil"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="col-12">
+      <div class="card text-center py-5">
+        <i class="bi bi-folder-x" style="font-size: 48px; color: #dadce0; margin-bottom: 16px;"></i>
+        <p class="text-muted">Anda belum membuat kelas apapun.</p>
+        <a href="/create_course" class="btn btn-primary mt-3">Create Your First Course</a>
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h5 class="mb-3">Recent Assignments</h5>
+  {% if assignments %}
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Course</th>
+            <th>Due Date</th>
+            <th>Submissions</th>
+            <th>Graded</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for assignment in assignments %}
+          <tr>
+            <td>
+              <a href="/assignment/{{ assignment.id }}" class="text-decoration-none">
+                {{ assignment.title }}
+              </a>
+            </td>
+            <td>{{ assignment.course_name }} ({{ assignment.course_code }})</td>
+            <td>{{ assignment.due_date or 'No due date' }}</td>
+            <td>
+              <span class="badge bg-info">{{ assignment.submission_count or 0 }}</span>
+            </td>
+            <td>
+              <span class="badge bg-success">{{ assignment.graded_count or 0 }}</span>
+            </td>
+            <td>
+              <a href="/assignment/{{ assignment.id }}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-eye"></i> View
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted text-center py-4">Belum ada tugas yang dibuat.</p>
+  {% endif %}
+</div>
+{% endblock %}
+

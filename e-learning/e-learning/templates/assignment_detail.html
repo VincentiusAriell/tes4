@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ assignment.title }} - E-Learning{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="page-title mb-2">{{ assignment.title }}</h1>
+    <p class="text-muted mb-0">
+      <a href="/course/{{ assignment.course_id }}" class="text-decoration-none">
+        {{ assignment.course_name }} ({{ assignment.course_code }})
+      </a>
+    </p>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-lg-8">
+    <div class="card mb-4">
+      <div class="card-body">
+        {% if assignment.description %}
+        <h5 class="mb-3">Description</h5>
+        <p class="mb-0">{{ assignment.description }}</p>
+        {% endif %}
+        
+        <hr class="my-4">
+        
+        <div class="row">
+          <div class="col-md-6">
+            <small class="text-muted">Due Date:</small>
+            <div class="fw-bold">{{ assignment.due_date or 'No due date' }}</div>
+          </div>
+          <div class="col-md-6">
+            <small class="text-muted">Max Score:</small>
+            <div class="fw-bold">{{ assignment.max_score or 100 }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Student Submission Form -->
+    {% if user.role == 'student' %}
+    <div class="card mb-4">
+      <div class="card-header">
+        <h5 class="mb-0">Your Submission</h5>
+      </div>
+      <div class="card-body">
+        {% if submission %}
+        <div class="alert alert-info">
+          <i class="bi bi-check-circle"></i> You have submitted this assignment.
+          <br>
+          <small>Submitted on: {{ submission.submitted_at }}</small>
+          {% if submission.score is not none %}
+          <br>
+          <strong>Score: {{ submission.score }}/{{ assignment.max_score }}</strong>
+          {% endif %}
+        </div>
+        
+        {% if submission.content %}
+        <div class="mb-3">
+          <h6>Your Answer:</h6>
+          <p>{{ submission.content }}</p>
+        </div>
+        {% endif %}
+        
+        {% if submission.file_url %}
+        <div class="mb-3">
+          <h6>Attached File:</h6>
+          <a href="{{ submission.file_url }}" class="btn btn-sm btn-outline-primary" download>
+            <i class="bi bi-download"></i> Download File
+          </a>
+        </div>
+        {% endif %}
+        
+        {% if submission.feedback %}
+        <div class="mb-3">
+          <h6>Feedback:</h6>
+          <div class="alert alert-light">
+            {{ submission.feedback }}
+          </div>
+        </div>
+        {% endif %}
+        
+        <hr>
+        <h6 class="mb-3">Update Submission</h6>
+        {% else %}
+        <p class="text-muted mb-3">You haven't submitted this assignment yet.</p>
+        {% endif %}
+        
+        <form method="POST" action="/submit_assignment/{{ assignment.id }}" enctype="multipart/form-data">
+          <div class="mb-3">
+            <label class="form-label">Your Answer</label>
+            <textarea class="form-control" name="content" rows="6" required>{{ submission.content if submission else '' }}</textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Attach File (Optional)</label>
+            <input type="file" class="form-control" name="file" accept=".pdf,.doc,.docx,.txt,.zip,.rar">
+            {% if submission and submission.file_url %}
+            <small class="text-muted">Current file: <a href="{{ submission.file_url }}">{{ submission.file_url.split('/')[-1] }}</a></small>
+            {% endif %}
+          </div>
+          <button type="submit" class="btn btn-primary">
+            {% if submission %}Update Submission{% else %}Submit Assignment{% endif %}
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+    
+    <!-- Submissions List (for dosen) -->
+    {% if user.role in ['dosen', 'admin'] or assignment.dosen_id == user.id %}
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Student Submissions ({{ submissions|length }})</h5>
+      </div>
+      <div class="card-body">
+        {% if submissions %}
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Submitted</th>
+                <th>Score</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for sub in submissions %}
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center">
+                    {% if sub.student_picture %}
+                    <img src="{{ sub.student_picture }}" alt="Profile" style="width: 32px; height: 32px; border-radius: 50%; margin-right: 12px;">
+                    {% else %}
+                    <div style="width: 32px; height: 32px; border-radius: 50%; background-color: #dadce0; display: flex; align-items: center; justify-content: center; margin-right: 12px; color: #5f6368; font-size: 12px; font-weight: bold;">
+                      {{ sub.student_name[0].upper() if sub.student_name else sub.student_email[0].upper() }}
+                    </div>
+                    {% endif %}
+                    <div>
+                      <div class="fw-bold small">{{ sub.student_name or sub.student_email }}</div>
+                      <small class="text-muted">{{ sub.student_email }}</small>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  {% if sub.submitted_at %}
+                  {{ sub.submitted_at }}
+                  {% else %}
+                  <span class="text-muted">Not submitted</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if sub.score is not none %}
+                  <span class="badge bg-success">{{ sub.score }}/{{ assignment.max_score }}</span>
+                  {% else %}
+                  <span class="badge bg-warning">Not graded</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#gradeModal{{ sub.id }}">
+                    <i class="bi bi-pencil"></i> Grade
+                  </button>
+                  {% if sub.file_url %}
+                  <a href="{{ sub.file_url }}" class="btn btn-sm btn-outline-secondary" download>
+                    <i class="bi bi-download"></i>
+                  </a>
+                  {% endif %}
+                </td>
+              </tr>
+              
+              <!-- Grade Modal -->
+              <div class="modal fade" id="gradeModal{{ sub.id }}" tabindex="-1">
+                <div class="modal-dialog">
+                  <div class="modal-content">
+                    <div class="modal-header">
+                      <h5 class="modal-title">Grade Submission</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form method="POST" action="/grade_submission/{{ sub.id }}">
+                      <div class="modal-body">
+                        <div class="mb-3">
+                          <label class="form-label">Student</label>
+                          <input type="text" class="form-control" value="{{ sub.student_name or sub.student_email }}" disabled>
+                        </div>
+                        {% if sub.content %}
+                        <div class="mb-3">
+                          <label class="form-label">Answer</label>
+                          <div class="form-control" style="min-height: 100px; background-color: #f8f9fa;">{{ sub.content }}</div>
+                        </div>
+                        {% endif %}
+                        <div class="mb-3">
+                          <label class="form-label">Score (out of {{ assignment.max_score }})</label>
+                          <input type="number" class="form-control" name="score" min="0" max="{{ assignment.max_score }}" value="{{ sub.score or 0 }}" required>
+                        </div>
+                        <div class="mb-3">
+                          <label class="form-label">Feedback</label>
+                          <textarea class="form-control" name="feedback" rows="4">{{ sub.feedback or '' }}</textarea>
+                        </div>
+                      </div>
+                      <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Grade</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center py-4">Belum ada pengumpulan tugas.</p>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  
+  <div class="col-lg-4">
+    <div class="card">
+      <h5 class="mb-3">Assignment Info</h5>
+      <div class="mb-3">
+        <small class="text-muted">Course:</small>
+        <div>
+          <a href="/course/{{ assignment.course_id }}" class="text-decoration-none">
+            {{ assignment.course_name }}
+          </a>
+        </div>
+      </div>
+      <div class="mb-3">
+        <small class="text-muted">Due Date:</small>
+        <div class="fw-bold">{{ assignment.due_date or 'No due date' }}</div>
+      </div>
+      <div class="mb-3">
+        <small class="text-muted">Max Score:</small>
+        <div class="fw-bold">{{ assignment.max_score or 100 }}</div>
+      </div>
+      {% if assignment.created_at %}
+      <div class="mb-3">
+        <small class="text-muted">Created:</small>
+        <div>{{ assignment.created_at }}</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+

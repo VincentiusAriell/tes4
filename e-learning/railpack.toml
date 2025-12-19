@@ -1,0 +1,10 @@
+[build]
+# Root directory for the application
+root = "e-learning"
+
+[python]
+version = "3.11"
+
+[deploy]
+start = "gunicorn --bind 0.0.0.0:$PORT --workers 4 --timeout 120 app:app"
+

@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - E-Learning{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Admin Dashboard</h1>
+
+<div class="row mb-4">
+  <div class="col-md-4">
+    <div class="card text-center">
+      <div class="card-body">
+        <i class="bi bi-people" style="font-size: 48px; color: var(--primary-color); margin-bottom: 16px;"></i>
+        <h3>{{ total_students or 0 }}</h3>
+        <p class="text-muted mb-0">Total Students</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center">
+      <div class="card-body">
+        <i class="bi bi-person-badge" style="font-size: 48px; color: var(--secondary-color); margin-bottom: 16px;"></i>
+        <h3>{{ total_dosen or 0 }}</h3>
+        <p class="text-muted mb-0">Total Dosen</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center">
+      <div class="card-body">
+        <i class="bi bi-folder" style="font-size: 48px; color: #ea4335; margin-bottom: 16px;"></i>
+        <h3>{{ total_courses or 0 }}</h3>
+        <p class="text-muted mb-0">Total Courses</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-lg-8">
+    <div class="card mb-4" id="courses">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">All Courses</h5>
+        <a href="/manage_users" class="btn btn-primary btn-sm">
+          <i class="bi bi-people"></i> Manage Users
+        </a>
+      </div>
+      {% if courses %}
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Dosen</th>
+                <th>Students</th>
+                <th>Schedule</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for course in courses %}
+              <tr>
+                <td>{{ course.code }}</td>
+                <td>
+                  <a href="/course/{{ course.id }}" class="text-decoration-none">
+                    {{ course.name }}
+                  </a>
+                </td>
+                <td>{{ course.dosen_name }}</td>
+                <td>
+                  <span class="badge bg-info">{{ course.student_count or 0 }}</span>
+                </td>
+                <td>
+                  <small>{{ course.schedule_day or 'TBA' }}<br>{{ course.schedule_time or '' }}</small>
+                </td>
+                <td>
+                  <a href="/course/{{ course.id }}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-eye"></i>
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted text-center py-4">Belum ada kelas yang dibuat.</p>
+      {% endif %}
+    </div>
+  </div>
+  
+  <div class="col-lg-4">
+    <div class="card">
+      <h5 class="mb-3">Quick Actions</h5>
+      <div class="d-grid gap-2">
+        <a href="/manage_users" class="btn btn-outline-primary">
+          <i class="bi bi-people"></i> Manage Users
+        </a>
+        <a href="/create_course" class="btn btn-outline-primary">
+          <i class="bi bi-folder-plus"></i> Create Course
+        </a>
+      </div>
+    </div>
+    
+    <div class="card mt-3">
+      <h5 class="mb-3">Recent Users</h5>
+      {% if users %}
+        <div class="list-group list-group-flush">
+          {% for user in users[:5] %}
+          <div class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-bold">{{ user.name or user.email }}</div>
+              <small class="text-muted">{{ user.email }}</small>
+            </div>
+            <span class="badge bg-{{ 'primary' if user.role == 'admin' else 'success' if user.role == 'dosen' else 'info' }}">
+              {{ user.role }}
+            </span>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted small text-center py-3">Tidak ada pengguna.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

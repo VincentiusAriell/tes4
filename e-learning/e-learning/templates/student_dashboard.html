@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard - E-Learning{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Your Recently Accessed Course</h1>
+
+<div class="row mb-4">
+  {% if recent_courses %}
+    {% for course in recent_courses %}
+    <div class="col-md-6 col-lg-3 mb-4">
+      <div class="course-card" onclick="window.location.href='/course/{{ course.id }}'">
+        <div class="course-header"></div>
+        <div class="course-body">
+          <div class="course-title">{{ course.name }}</div>
+          <div class="course-info">{{ course.code }}</div>
+          <div class="course-info">
+            <i class="bi bi-calendar"></i> {{ course.schedule_day or 'TBA' }}
+          </div>
+          <div class="course-info">
+            <i class="bi bi-clock"></i> {{ course.schedule_time or 'TBA' }}
+          </div>
+          <div class="course-info">
+            <i class="bi bi-person"></i> {{ course.dosen_name or 'Dosen' }}
+          </div>
+          <div class="course-students">
+            <div class="student-avatars">
+              {% for i in range(3) %}
+              <div style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: 2px solid white; margin-left: -8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; font-weight: bold;">
+                {{ i + 1 }}
+              </div>
+              {% endfor %}
+            </div>
+            <span>+ {{ (course.student_count or 0) - 3 if (course.student_count or 0) > 3 else 0 }} people joined the class</span>
+          </div>
+          <a href="/course/{{ course.id }}" class="btn btn-primary btn-enter">Enter</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="col-12">
+      <div class="card text-center py-5">
+        <i class="bi bi-folder-x" style="font-size: 48px; color: #dadce0; margin-bottom: 16px;"></i>
+        <p class="text-muted">Anda belum terdaftar di kelas manapun.</p>
+        <p class="text-muted">Silakan hubungi dosen atau admin untuk mendaftar ke kelas.</p>
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<div class="row">
+  <div class="col-lg-8">
+    <div class="card">
+      <h5 class="mb-3">All Your Courses</h5>
+      {% if enrolled_courses %}
+        <div class="row">
+          {% for course in enrolled_courses %}
+          <div class="col-md-6 mb-3">
+            <div class="card course-card" onclick="window.location.href='/course/{{ course.id }}'">
+              <div class="course-header"></div>
+              <div class="course-body">
+                <div class="course-title">{{ course.name }}</div>
+                <div class="course-info">{{ course.code }}</div>
+                <div class="course-info">{{ course.dosen_name }}</div>
+                <a href="/course/{{ course.id }}" class="btn btn-primary btn-sm btn-enter mt-2">Enter</a>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted text-center py-4">Belum ada kelas yang diikuti.</p>
+      {% endif %}
+    </div>
+  </div>
+  
+  <div class="col-lg-4">
+    <!-- To Do List -->
+    <div class="card mb-3">
+      <h5 class="mb-3">To do List</h5>
+      <div class="mb-2">
+        <small class="text-muted" id="currentDate"></small>
+      </div>
+      {% if upcoming_assignments %}
+        {% for assignment in upcoming_assignments[:3] %}
+        <div class="d-flex align-items-start mb-3">
+          <input type="checkbox" class="form-check-input me-2 mt-1" id="todo{{ assignment.id }}">
+          <div class="flex-grow-1">
+            <label for="todo{{ assignment.id }}" class="form-check-label" style="cursor: pointer;">
+              <div>{{ assignment.title }}</div>
+              <small class="text-muted">{{ assignment.course_name }}</small>
+              <br>
+              <small class="text-muted">{{ assignment.due_date }}</small>
+            </label>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="text-muted small">Tidak ada tugas yang perlu dikerjakan.</p>
+      {% endif %}
+    </div>
+    
+    <!-- Task Progress -->
+    <div class="card mb-3">
+      <h5 class="mb-3">Task Progress</h5>
+      {% if task_progress %}
+        {% for task in task_progress %}
+        <div class="mb-3">
+          <div class="d-flex justify-content-between mb-1">
+            <small>{{ task.title }}</small>
+            <small class="text-muted">
+              {% if task.graded_submissions > 0 %}
+                {{ task.graded_submissions }}/{{ task.my_submissions }}
+              {% else %}
+                Pending
+              {% endif %}
+            </small>
+          </div>
+          <div class="progress" style="height: 8px;">
+            {% set progress = (task.graded_submissions / task.my_submissions * 100) if task.my_submissions > 0 else 0 %}
+            <div class="progress-bar bg-success" role="progressbar" style="width: {{ progress }}%"></div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="text-muted small">Tidak ada progress tugas.</p>
+      {% endif %}
+    </div>
+    
+    <!-- Campus Calendar -->
+    <div class="card">
+      <h5 class="mb-3">
+        <i class="bi bi-calendar"></i> Campus Calendar
+      </h5>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-chevron-left"></i></button>
+        <strong id="currentMonth"></strong>
+        <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-chevron-right"></i></button>
+      </div>
+      <div class="calendar-grid">
+        <div class="row text-center mb-2" style="font-size: 12px; font-weight: 500; color: #5f6368;">
+          <div class="col">SUN</div>
+          <div class="col">MON</div>
+          <div class="col">TUE</div>
+          <div class="col">WED</div>
+          <div class="col">THU</div>
+          <div class="col">FRI</div>
+          <div class="col">SAT</div>
+        </div>
+        <div id="calendarDays" style="font-size: 14px;">
+          <!-- Calendar days will be populated by JavaScript -->
+          <div class="row">
+            {% for i in range(35) %}
+            <div class="col text-center p-2" style="cursor: pointer; border-radius: 50%; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;">
+              {% if i == 9 %}
+              <span style="background-color: var(--primary-color); color: white; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">{{ i + 1 }}</span>
+              {% else %}
+              {{ i + 1 if i < 30 else '' }}
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.calendar-grid .col {
+  padding: 4px;
+}
+
+.calendar-grid .col:hover {
+  background-color: var(--bg-color);
+  border-radius: 50%;
+}
+</style>
+
+<script>
+// Simple calendar display (can be enhanced with full calendar functionality)
+document.addEventListener('DOMContentLoaded', function() {
+  const today = new Date();
+  const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  
+  const dayName = days[today.getDay()];
+  const dateStr = `${dayName}, ${today.getDate()} ${months[today.getMonth()]} ${today.getFullYear()}`;
+  document.getElementById('currentDate').textContent = dateStr;
+  
+  const currentMonth = `${months[today.getMonth()]} ${today.getFullYear()}`;
+  document.getElementById('currentMonth').textContent = currentMonth;
+});
+</script>
+{% endblock %}
+

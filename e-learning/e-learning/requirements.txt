@@ -1,0 +1,6 @@
+Flask
+authlib
+python-dotenv
+requests
+cryptography
+gunicorn

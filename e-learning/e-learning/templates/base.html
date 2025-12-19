@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}E-Learning Platform{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <style>
+    :root {
+      --primary-color: #1a73e8;
+      --secondary-color: #34a853;
+      --text-color: #202124;
+      --bg-color: #f8f9fa;
+      --card-bg: #ffffff;
+      --border-color: #dadce0;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Google Sans', 'Roboto', Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+    }
+    
+    .top-bar {
+      background-color: var(--card-bg);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    
+    .search-bar {
+      flex: 1;
+      max-width: 600px;
+      position: relative;
+    }
+    
+    .search-bar input {
+      width: 100%;
+      padding: 10px 16px 10px 40px;
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      font-size: 14px;
+      transition: box-shadow 0.2s;
+    }
+    
+    .search-bar input:focus {
+      outline: none;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    
+    .search-bar i {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #5f6368;
+    }
+    
+    .top-bar-icons {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+    
+    .top-bar-icons a {
+      color: #5f6368;
+      font-size: 20px;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    
+    .top-bar-icons a:hover {
+      color: var(--primary-color);
+    }
+    
+    .main-container {
+      display: flex;
+      min-height: calc(100vh - 60px);
+    }
+    
+    .sidebar {
+      width: 280px;
+      background-color: var(--card-bg);
+      border-right: 1px solid var(--border-color);
+      padding: 24px 16px;
+      overflow-y: auto;
+    }
+    
+    .welcome-section {
+      margin-bottom: 24px;
+    }
+    
+    .welcome-text {
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--text-color);
+      margin-bottom: 16px;
+    }
+    
+    .user-profile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      border-radius: 8px;
+      background-color: var(--bg-color);
+      margin-bottom: 24px;
+    }
+    
+    .user-profile img {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      margin-bottom: 12px;
+      border: 2px solid var(--border-color);
+    }
+    
+    .user-profile .name {
+      font-weight: 500;
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+    
+    .user-profile .major {
+      font-size: 14px;
+      color: #5f6368;
+    }
+    
+    .nav-menu {
+      list-style: none;
+    }
+    
+    .nav-menu li {
+      margin-bottom: 4px;
+    }
+    
+    .nav-menu a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      color: var(--text-color);
+      text-decoration: none;
+      border-radius: 8px;
+      transition: background-color 0.2s;
+      font-size: 14px;
+    }
+    
+    .nav-menu a:hover {
+      background-color: var(--bg-color);
+    }
+    
+    .nav-menu a.active {
+      background-color: #e8f0fe;
+      color: var(--primary-color);
+      font-weight: 500;
+    }
+    
+    .nav-menu a i {
+      font-size: 20px;
+      width: 24px;
+    }
+    
+    .content-area {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+    }
+    
+    .page-title {
+      font-size: 24px;
+      font-weight: 400;
+      margin-bottom: 24px;
+      color: var(--text-color);
+    }
+    
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      transition: box-shadow 0.2s;
+    }
+    
+    .card:hover {
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .btn-primary {
+      background-color: var(--primary-color);
+      border-color: var(--primary-color);
+      border-radius: 4px;
+      padding: 8px 16px;
+      font-weight: 500;
+    }
+    
+    .btn-primary:hover {
+      background-color: #1557b0;
+      border-color: #1557b0;
+    }
+    
+    .alert {
+      border-radius: 4px;
+      margin-bottom: 16px;
+    }
+    
+    .badge {
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+    
+    .course-card {
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+    }
+    
+    .course-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    .course-header {
+      height: 120px;
+      background: linear-gradient(135deg, var(--primary-color), #4285f4);
+      position: relative;
+    }
+    
+    .course-body {
+      padding: 16px;
+    }
+    
+    .course-title {
+      font-size: 18px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: var(--text-color);
+    }
+    
+    .course-info {
+      font-size: 14px;
+      color: #5f6368;
+      margin-bottom: 4px;
+    }
+    
+    .course-students {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 14px;
+      color: #5f6368;
+    }
+    
+    .student-avatars {
+      display: flex;
+      gap: -8px;
+    }
+    
+    .student-avatars img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid white;
+      margin-left: -8px;
+    }
+    
+    .student-avatars img:first-child {
+      margin-left: 0;
+    }
+    
+    .btn-enter {
+      margin-top: 12px;
+      width: 100%;
+    }
+    
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 100%;
+        position: fixed;
+        left: -100%;
+        top: 60px;
+        height: calc(100vh - 60px);
+        z-index: 99;
+        transition: left 0.3s;
+      }
+      
+      .sidebar.open {
+        left: 0;
+      }
+      
+      .content-area {
+        width: 100%;
+      }
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  {% if session.user %}
+  <div class="top-bar">
+    <div class="search-bar">
+      <i class="bi bi-search"></i>
+      <input type="text" placeholder="Find Your Class Here!" id="searchInput">
+    </div>
+    <div class="top-bar-icons">
+      <a href="#" title="Messages"><i class="bi bi-envelope"></i></a>
+      <a href="#" title="Notifications"><i class="bi bi-bell"></i></a>
+      <a href="#" title="Help"><i class="bi bi-question-circle"></i></a>
+    </div>
+  </div>
+  
+  <div class="main-container">
+    <div class="sidebar" id="sidebar">
+      <div class="welcome-section">
+        <div class="welcome-text" id="welcomeText">Selamat Datang, {{ session.user.name or session.user.email }}!</div>
+      </div>
+      
+      <div class="user-profile">
+        {% if session.user.picture %}
+        <img src="{{ session.user.picture }}" alt="Profile">
+        {% else %}
+        <div style="width: 80px; height: 80px; border-radius: 50%; background-color: #dadce0; display: flex; align-items: center; justify-content: center; font-size: 32px; color: #5f6368;">
+          {{ (session.user.name or session.user.email)[0].upper() }}
+        </div>
+        {% endif %}
+        <div class="name">{{ session.user.name or session.user.email }}</div>
+        {% if session.user.major %}
+        <div class="major">{{ session.user.major }}</div>
+        {% elif session.user.role == 'student' %}
+        <div class="major">Mahasiswa</div>
+        {% elif session.user.role == 'dosen' %}
+        <div class="major">Dosen</div>
+        {% endif %}
+      </div>
+      
+      <ul class="nav-menu">
+        {% set current_role = session.user.role %}
+        {% if current_role == 'student' %}
+        <li><a href="/student_dashboard" class="{% if request.endpoint == 'student_dashboard' %}active{% endif %}"><i class="bi bi-grid"></i> Dashboard</a></li>
+        <li><a href="/student_dashboard#classes"><i class="bi bi-folder"></i> Classes</a></li>
+        <li><a href="#"><i class="bi bi-calendar"></i> Schedule</a></li>
+        <li><a href="#"><i class="bi bi-bar-chart"></i> Grades</a></li>
+        <li><a href="#"><i class="bi bi-cloud-download"></i> Downloads</a></li>
+        {% elif current_role == 'dosen' %}
+        <li><a href="/dosen_dashboard" class="{% if request.endpoint == 'dosen_dashboard' %}active{% endif %}"><i class="bi bi-grid"></i> Dashboard</a></li>
+        <li><a href="/dosen_dashboard#courses"><i class="bi bi-folder"></i> My Courses</a></li>
+        <li><a href="#"><i class="bi bi-calendar"></i> Schedule</a></li>
+        <li><a href="#"><i class="bi bi-clipboard-check"></i> Assignments</a></li>
+        {% elif current_role == 'admin' %}
+        <li><a href="/admin_dashboard" class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}"><i class="bi bi-grid"></i> Dashboard</a></li>
+        <li><a href="/admin_dashboard#courses"><i class="bi bi-folder"></i> All Courses</a></li>
+        <li><a href="/manage_users"><i class="bi bi-people"></i> Manage Users</a></li>
+        {% endif %}
+        <li><a href="#"><i class="bi bi-gear"></i> Settings</a></li>
+        <li><a href="/logout"><i class="bi bi-box-arrow-right"></i> Log Out</a></li>
+      </ul>
+    </div>
+    
+    <div class="content-area">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+      
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+  {% else %}
+  <div class="container py-5">
+    {% block content %}{% endblock %}
+  </div>
+  {% endif %}
+  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Update welcome text based on day
+    const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const today = new Date();
+    const dayName = days[today.getDay()];
+    const welcomeText = document.getElementById('welcomeText');
+    if (welcomeText) {
+      welcomeText.textContent = `Happy ${dayName}, {{ session.user.name.split(' ')[0] if session.user and session.user.name else 'User' }}!`;
+    }
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

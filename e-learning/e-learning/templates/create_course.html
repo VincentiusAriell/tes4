@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Course - E-Learning{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Create New Course</h1>
+
+<div class="row">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-body">
+        <form method="POST" action="/create_course">
+          <div class="mb-3">
+            <label class="form-label">Course Code <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="code" required placeholder="e.g., IF-A, IF-B">
+            <small class="text-muted">Unique code for this course</small>
+          </div>
+          
+          <div class="mb-3">
+            <label class="form-label">Course Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="name" required placeholder="e.g., Data Science">
+          </div>
+          
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" name="description" rows="4" placeholder="Course description..."></textarea>
+          </div>
+          
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Schedule Day</label>
+              <select class="form-select" name="schedule_day">
+                <option value="">Select Day</option>
+                <option value="Monday">Monday</option>
+                <option value="Tuesday">Tuesday</option>
+                <option value="Wednesday">Wednesday</option>
+                <option value="Thursday">Thursday</option>
+                <option value="Friday">Friday</option>
+                <option value="Saturday">Saturday</option>
+                <option value="Sunday">Sunday</option>
+              </select>
+            </div>
+            
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Schedule Time</label>
+              <input type="text" class="form-control" name="schedule_time" placeholder="e.g., 02.00-03.30 PM">
+            </div>
+            
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Room</label>
+              <input type="text" class="form-control" name="room" placeholder="e.g., A101">
+            </div>
+          </div>
+          
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Create Course</button>
+            <a href="/dosen_dashboard" class="btn btn-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

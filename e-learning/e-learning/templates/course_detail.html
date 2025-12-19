@@ -1,0 +1,299 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ course.name }} - E-Learning{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="page-title mb-2">{{ course.name }}</h1>
+    <p class="text-muted mb-0">{{ course.code }} • {{ course.dosen_name }}</p>
+    {% if course.schedule_day and course.schedule_time %}
+    <p class="text-muted mb-0">
+      <i class="bi bi-calendar"></i> {{ course.schedule_day }} • 
+      <i class="bi bi-clock"></i> {{ course.schedule_time }}
+      {% if course.room %}
+      • <i class="bi bi-geo-alt"></i> {{ course.room }}
+      {% endif %}
+    </p>
+    {% endif %}
+  </div>
+  {% if user.role == 'dosen' and course.dosen_id == user.id or user.role == 'admin' %}
+  <div>
+    <a href="/edit_course/{{ course.id }}" class="btn btn-outline-secondary">
+      <i class="bi bi-pencil"></i> Edit Course
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+{% if course.description %}
+<div class="card mb-4">
+  <div class="card-body">
+    <h5 class="mb-2">About This Course</h5>
+    <p class="mb-0">{{ course.description }}</p>
+  </div>
+</div>
+{% endif %}
+
+<div class="row">
+  <div class="col-lg-8">
+    <!-- Announcements -->
+    <div class="card mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Announcements</h5>
+        {% if user.role == 'dosen' and course.dosen_id == user.id or user.role == 'admin' %}
+        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#announcementModal">
+          <i class="bi bi-plus"></i> Add Announcement
+        </button>
+        {% endif %}
+      </div>
+      {% if announcements %}
+        {% for announcement in announcements %}
+        <div class="border-bottom pb-3 mb-3">
+          <div class="d-flex align-items-start mb-2">
+            {% if announcement.creator_picture %}
+            <img src="{{ announcement.creator_picture }}" alt="Profile" style="width: 40px; height: 40px; border-radius: 50%; margin-right: 12px;">
+            {% else %}
+            <div style="width: 40px; height: 40px; border-radius: 50%; background-color: #dadce0; display: flex; align-items: center; justify-content: center; margin-right: 12px; color: #5f6368; font-weight: bold;">
+              {{ announcement.creator_name[0].upper() if announcement.creator_name else 'A' }}
+            </div>
+            {% endif %}
+            <div class="flex-grow-1">
+              <div class="fw-bold">{{ announcement.creator_name }}</div>
+              <small class="text-muted">{{ announcement.created_at }}</small>
+            </div>
+          </div>
+          <h6 class="mb-2">{{ announcement.title }}</h6>
+          <p class="mb-0">{{ announcement.content }}</p>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="text-muted text-center py-4">Belum ada pengumuman.</p>
+      {% endif %}
+    </div>
+    
+    <!-- Assignments -->
+    <div class="card mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Assignments</h5>
+        {% if user.role == 'dosen' and course.dosen_id == user.id or user.role == 'admin' %}
+        <a href="/create_assignment/{{ course.id }}" class="btn btn-sm btn-primary">
+          <i class="bi bi-plus"></i> Create Assignment
+        </a>
+        {% endif %}
+      </div>
+      {% if assignments %}
+        <div class="list-group list-group-flush">
+          {% for assignment in assignments %}
+          <a href="/assignment/{{ assignment.id }}" class="list-group-item list-group-item-action">
+            <div class="d-flex justify-content-between align-items-start">
+              <div class="flex-grow-1">
+                <h6 class="mb-1">{{ assignment.title }}</h6>
+                {% if assignment.description %}
+                <p class="mb-1 text-muted small">{{ assignment.description[:100] }}{% if assignment.description|length > 100 %}...{% endif %}</p>
+                {% endif %}
+                <small class="text-muted">
+                  {% if assignment.due_date %}
+                  Due: {{ assignment.due_date }}
+                  {% else %}
+                  No due date
+                  {% endif %}
+                  {% if assignment.max_score %}
+                  • Max Score: {{ assignment.max_score }}
+                  {% endif %}
+                </small>
+              </div>
+              <div class="ms-3">
+                {% if assignment.my_submission %}
+                <span class="badge bg-success">Submitted</span>
+                {% else %}
+                <span class="badge bg-warning">Not Submitted</span>
+                {% endif %}
+              </div>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted text-center py-4">Belum ada tugas.</p>
+      {% endif %}
+    </div>
+    
+    <!-- Materials -->
+    <div class="card">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Materials</h5>
+        {% if user.role == 'dosen' and course.dosen_id == user.id or user.role == 'admin' %}
+        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#materialModal">
+          <i class="bi bi-plus"></i> Add Material
+        </button>
+        {% endif %}
+      </div>
+      {% if materials %}
+        <div class="list-group list-group-flush">
+          {% for material in materials %}
+          <div class="list-group-item">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <h6 class="mb-1">
+                  <i class="bi bi-file-earmark"></i> {{ material.title }}
+                </h6>
+                {% if material.description %}
+                <p class="mb-1 text-muted small">{{ material.description }}</p>
+                {% endif %}
+                <small class="text-muted">{{ material.created_at }}</small>
+              </div>
+              {% if material.file_url %}
+              <a href="{{ material.file_url }}" class="btn btn-sm btn-outline-primary" download>
+                <i class="bi bi-download"></i> Download
+              </a>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted text-center py-4">Belum ada materi.</p>
+      {% endif %}
+    </div>
+  </div>
+  
+  <div class="col-lg-4">
+    <!-- Enrolled Students (for dosen/admin) -->
+    {% if user.role in ['dosen', 'admin'] or course.dosen_id == user.id %}
+    <div class="card mb-4">
+      <h5 class="mb-3">Enrolled Students</h5>
+      {% if enrolled_students %}
+        <div class="list-group list-group-flush">
+          {% for student in enrolled_students %}
+          <div class="list-group-item d-flex align-items-center">
+            {% if student.picture %}
+            <img src="{{ student.picture }}" alt="Profile" style="width: 32px; height: 32px; border-radius: 50%; margin-right: 12px;">
+            {% else %}
+            <div style="width: 32px; height: 32px; border-radius: 50%; background-color: #dadce0; display: flex; align-items: center; justify-content: center; margin-right: 12px; color: #5f6368; font-size: 12px; font-weight: bold;">
+              {{ student.name[0].upper() if student.name else student.email[0].upper() }}
+            </div>
+            {% endif %}
+            <div class="flex-grow-1">
+              <div class="fw-bold small">{{ student.name or student.email }}</div>
+              <small class="text-muted">{{ student.email }}</small>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted small text-center py-3">Belum ada siswa yang terdaftar.</p>
+      {% endif %}
+    </div>
+    {% endif %}
+    
+    <!-- Course Info -->
+    <div class="card">
+      <h5 class="mb-3">Course Information</h5>
+      <div class="mb-2">
+        <small class="text-muted">Course Code:</small>
+        <div class="fw-bold">{{ course.code }}</div>
+      </div>
+      {% if course.schedule_day %}
+      <div class="mb-2">
+        <small class="text-muted">Schedule:</small>
+        <div>{{ course.schedule_day }}, {{ course.schedule_time or 'TBA' }}</div>
+      </div>
+      {% endif %}
+      {% if course.room %}
+      <div class="mb-2">
+        <small class="text-muted">Room:</small>
+        <div>{{ course.room }}</div>
+      </div>
+      {% endif %}
+      <div class="mb-2">
+        <small class="text-muted">Instructor:</small>
+        <div>{{ course.dosen_name }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Announcement Modal -->
+{% if user.role == 'dosen' and course.dosen_id == user.id or user.role == 'admin' %}
+<div class="modal fade" id="announcementModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Add Announcement</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="/add_announcement/{{ course.id }}">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Title</label>
+            <input type="text" class="form-control" name="title" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Content</label>
+            <textarea class="form-control" name="content" rows="4" required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Post Announcement</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Material Modal -->
+<div class="modal fade" id="materialModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Add Material</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="/add_material/{{ course.id }}" enctype="multipart/form-data">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Title</label>
+            <input type="text" class="form-control" name="title" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" name="description" rows="3"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">File</label>
+            <input type="file" class="form-control" name="file" accept=".pdf,.doc,.docx,.txt,.zip,.rar">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Type</label>
+            <select class="form-select" name="material_type">
+              <option value="document">Document</option>
+              <option value="video">Video</option>
+              <option value="link">Link</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Material</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if user.role == 'student' %}
+<!-- Enroll button for students -->
+<div class="card mt-4">
+  <div class="card-body text-center">
+    <p class="mb-3">Ingin bergabung dengan kelas ini?</p>
+    <form method="POST" action="/enroll_course/{{ course.id }}">
+      <button type="submit" class="btn btn-primary">Enroll in This Course</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
